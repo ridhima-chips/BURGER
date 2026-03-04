@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sairaj's Games 🐱</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--pink:#e8a0b4;--pb:#e07090;--pale:#fdf0f4;--glow:rgba(232,160,180,.35);--grey:#9e9aa5;--gd:#1e1b22;--gm:#5c5863;--cream:#faf7f8}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--gd);font-family:'DM Sans',sans-serif;color:var(--cream);overflow-x:hidden}
+
+/* ═══ CAT ═══ */
+.cat-dock{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;padding-bottom:14px;z-index:200;pointer-events:none}
+.cat-wrap{display:flex;flex-direction:column;align-items:center;pointer-events:all;cursor:pointer;gap:0}
+.cat-wrap:active .cat{transform:scale(.92)}
+.cat{width:86px;height:86px;position:relative;transition:transform .2s}
+.cat:hover{transform:scale(1.07)}
+.cat svg{width:100%;height:100%;overflow:visible}
+@keyframes catBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.body-g{animation:catBob 2.2s ease-in-out infinite}
+@keyframes tailWag{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(16deg)}}
+.c-tail{transform-origin:8px 4px;animation:tailWag 1.3s ease-in-out infinite}
+@keyframes blink{0%,88%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+.c-eye{animation:blink 3.8s ease-in-out infinite;transform-origin:center}
+@keyframes pawWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
+.c-pawr{transform-origin:4px 4px}
+@keyframes catJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+.do-jump{animation:catJump .45s cubic-bezier(.34,1.56,.64,1)!important}
+@keyframes catSpin{to{transform:rotate(360deg)}}
+.do-spin{animation:catSpin .55s ease!important}
+.do-wave .c-pawr{animation:pawWave .45s ease-in-out infinite}
+
+/* BUBBLE */
+.bubble{background:white;color:#1e1b22;border-radius:18px 18px 18px 4px;padding:11px 16px;font-size:.84rem;font-weight:500;line-height:1.45;max-width:240px;text-align:center;box-shadow:0 4px 22px rgba(0,0,0,.3);position:relative;margin-bottom:7px;animation:bPop .32s cubic-bezier(.34,1.56,.64,1);min-height:40px;display:flex;align-items:center;justify-content:center}
+.bubble em{color:var(--pb);font-style:normal;font-weight:700}
+@keyframes bPop{from{opacity:0;transform:scale(.65) translateY(12px)}to{opacity:1;transform:none}}
+.bubble::after{content:'';position:absolute;bottom:-7px;left:18px;border:7px solid transparent;border-top-color:white;border-bottom:none;border-right:none}
+
+/* ═══ SCREENS ═══ */
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;padding:0 0 140px}
+.screen.active{display:flex}
+.back-btn{font-family:'Space Mono',monospace;font-size:.57rem;letter-spacing:.2em;text-transform:uppercase;color:var(--grey);background:none;border:none;cursor:pointer;padding:18px 20px;display:flex;align-items:center;gap:7px;transition:color .2s;align-self:flex-start}
+.back-btn:hover{color:var(--pink)}
+.inner{padding:0 20px;max-width:640px;width:100%}
+.eyebrow{font-family:'Space Mono',monospace;font-size:.57rem;letter-spacing:.28em;text-transform:uppercase;color:var(--pink);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(232,160,180,.3),transparent)}
+.g-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,7vw,3.8rem);font-weight:700;line-height:.95;color:var(--cream);margin-bottom:8px}
+.g-h1 em{color:var(--pink);font-style:italic}
+.g-sub{font-size:.87rem;font-weight:300;color:var(--grey);line-height:1.7;margin-bottom:32px;max-width:460px}
+
+/* ═══ HUB ═══ */
+.hub-top{width:100%;max-width:640px;padding:44px 20px 36px;text-align:center}
+.hub-chip{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--pink);border:1px solid rgba(232,160,180,.3);padding:6px 18px;border-radius:100px;margin-bottom:26px;display:inline-block}
+.hub-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(3.2rem,11vw,6rem);font-weight:700;line-height:.88;letter-spacing:-.02em}
+.hub-h1 span{color:var(--pink);font-style:italic;display:block}
+.hub-sub{font-size:.9rem;font-weight:300;color:var(--grey);line-height:1.75;max-width:320px;margin:14px auto 0}
+.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;width:100%;max-width:640px;padding:0 20px}
+@media(max-width:450px){.game-grid{grid-template-columns:1fr}}
+.gc{background:rgba(255,255,255,.03);border:1px solid rgba(232,160,180,.14);border-radius:18px;padding:22px 18px;cursor:pointer;transition:border-color .25s,background .25s,transform .2s;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.gc:hover{border-color:rgba(232,160,180,.5);background:rgba(232,160,180,.06);transform:translateY(-4px)}
+.gc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--pink),transparent);opacity:0;transition:opacity .25s}
+.gc:hover::before{opacity:1}
+.gc-e{font-size:1.9rem;margin-bottom:9px;display:block}
+.gc-n{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.28em;color:var(--pink);margin-bottom:6px}
+.gc-t{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--cream);margin-bottom:5px;line-height:1.1}
+.gc-d{font-size:.76rem;font-weight:300;color:rgba(250,247,248,.38);line-height:1.5}
+
+/* ═══ G1 ═══ */
+.chapters{display:flex;flex-direction:column;gap:11px}
+.chap{border:1px solid rgba(232,160,180,.15);border-radius:13px;overflow:hidden;transition:border-color .3s}
+.chap.unlocked{border-color:rgba(232,160,180,.42)}
+.chap-hd{padding:17px 20px;display:flex;align-items:center;gap:13px;cursor:pointer;background:rgba(255,255,255,.02);transition:background .2s;-webkit-tap-highlight-color:transparent}
+.chap-hd:hover{background:rgba(232,160,180,.04)}
+.chap-icon{font-size:1.35rem;flex-shrink:0;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.chap.unlocked.open .chap-icon{transform:rotate(-15deg) scale(1.2)}
+.chap-info{flex:1}
+.chap-n{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.28em;color:var(--pink);margin-bottom:3px}
+.chap-t{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:var(--cream);line-height:1.2}
+.chap-h{font-size:.73rem;font-weight:300;color:rgba(250,247,248,.28);margin-top:2px}
+.chap.unlocked .chap-h{color:rgba(232,160,180,.5)}
+.chap-arr{font-size:.88rem;color:rgba(232,160,180,.3);transition:transform .3s,color .3s;flex-shrink:0}
+.chap.open .chap-arr{transform:rotate(90deg);color:var(--pink)}
+.chap-body{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.4,0,.2,1),opacity .38s ease;opacity:0}
+.chap-body.open{max-height:240px;opacity:1}
+.chap-msg{padding:4px 20px 20px}
+.chap-msg p{font-family:'Cormorant Garamond',serif;font-size:.98rem;font-style:italic;font-weight:300;line-height:1.85;color:rgba(250,247,248,.72)}
+.chap-msg p strong{font-style:normal;color:var(--pink);font-weight:700}
+.ubox{margin-top:18px;background:rgba(255,255,255,.03);border:1px solid rgba(232,160,180,.18);border-radius:13px;padding:18px 20px}
+.ubox label{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.2em;color:var(--grey);display:block;margin-bottom:10px}
+.urow{display:flex;gap:8px}
+.uinput{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(232,160,180,.18);border-radius:9px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--cream);outline:none;transition:border-color .2s}
+.uinput:focus{border-color:var(--pink)}
+.uinput::placeholder{color:rgba(158,154,165,.32)}
+.ugo{background:var(--pb);color:white;border:none;border-radius:9px;padding:10px 18px;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.1em;cursor:pointer;transition:all .2s;white-space:nowrap}
+.ugo:hover{background:var(--pink);transform:scale(1.04)}
+.uerr{font-size:.73rem;color:rgba(224,112,144,.65);margin-top:7px;font-family:'Space Mono',monospace;display:none}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s ease}
+
+/* ═══ G2 ═══ */
+@keyframes pop{from{opacity:0;transform:scale(.93) translateY(8px)}to{opacity:1;transform:none}}
+.wcard{background:rgba(255,255,255,.03);border:1px solid rgba(232,160,180,.2);border-radius:20px;padding:38px 30px;text-align:center;animation:pop .4s cubic-bezier(.34,1.2,.64,1)}
+@media(max-width:450px){.wcard{padding:26px 18px}}
+.wdots{display:flex;gap:6px;justify-content:center;margin-bottom:26px}
+.wdot{width:8px;height:8px;border-radius:50%;background:rgba(232,160,180,.2);transition:background .28s,transform .28s}
+.wdot.done{background:var(--pink)}
+.wdot.active{background:var(--pb);transform:scale(1.4)}
+.wq{font-family:'Cormorant Garamond',serif;font-size:clamp(1.3rem,4vw,1.75rem);font-weight:600;line-height:1.35;color:var(--cream);margin-bottom:30px}
+.wq em{color:var(--pink);font-style:italic}
+.wbtns{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.wbtn{padding:12px 34px;border-radius:100px;font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.1em;cursor:pointer;border:none;font-weight:700;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.wby{background:var(--pb);color:white}
+.wby:hover{background:var(--pink);transform:scale(1.07)}
+.wbn{background:rgba(255,255,255,.08);color:var(--cream);border:1px solid rgba(255,255,255,.1)}
+.wbn:hover{background:rgba(255,255,255,.13);transform:scale(1.07)}
+.wres{text-align:center;animation:pop .5s ease}
+.wres-icon{font-size:3.2rem;margin-bottom:14px;display:block}
+.wres h2{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,6vw,3rem);font-weight:700;color:var(--cream);margin-bottom:9px;line-height:1}
+.wres h2 em{color:var(--pink);font-style:italic}
+.wres-msg{font-size:.92rem;font-weight:300;color:var(--grey);line-height:1.8;max-width:380px;margin:0 auto 16px}
+.wriri{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-style:italic;color:var(--pink);margin-top:14px}
+.abtn{background:none;border:1px solid rgba(232,160,180,.3);color:var(--pink);border-radius:100px;padding:10px 26px;font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.12em;cursor:pointer;transition:all .2s;margin-top:12px;display:inline-block}
+.abtn:hover{background:rgba(232,160,180,.08)}
+
+/* ═══ G3 ═══ */
+.lstage{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:480px){.lstage{grid-template-columns:1fr}}
+.llbl{font-family:'Space Mono',monospace;font-size:.53rem;letter-spacing:.23em;text-transform:uppercase;color:var(--grey);margin-bottom:9px}
+.tpool{display:flex;flex-wrap:wrap;gap:7px;min-height:65px;background:rgba(255,255,255,.02);border:1px dashed rgba(232,160,180,.14);border-radius:11px;padding:11px}
+.ebd{min-height:170px;background:rgba(232,160,180,.04);border:2px dashed rgba(232,160,180,.2);border-radius:11px;padding:11px;display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;transition:border-color .2s,background .2s}
+.ebd.dov{border-color:var(--pink);background:rgba(232,160,180,.08)}
+.bde{font-family:'Cormorant Garamond',serif;font-size:.9rem;font-style:italic;color:rgba(232,160,180,.28);width:100%;text-align:center;padding:26px 0;pointer-events:none}
+.ltile{background:var(--gd);border:1px solid rgba(232,160,180,.22);border-radius:8px;padding:7px 11px;font-size:.76rem;font-weight:500;cursor:grab;display:flex;align-items:center;gap:5px;transition:all .14s;user-select:none;-webkit-tap-highlight-color:transparent}
+.ltile:hover{border-color:var(--pink);background:rgba(232,160,180,.07);transform:scale(1.05)}
+.ltile:active{cursor:grabbing;transform:scale(.95)}
+.ltile.onbd{cursor:pointer;background:rgba(232,160,180,.1);border-color:var(--pink)}
+.lact{display:flex;gap:9px;margin-bottom:16px;flex-wrap:wrap}
+.bbtn{background:var(--pb);color:white;border:none;border-radius:100px;padding:11px 26px;font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.12em;cursor:pointer;transition:all .2s}
+.bbtn:hover{background:var(--pink);transform:scale(1.05)}
+.bbtn:disabled{opacity:.3;cursor:default;transform:none}
+.rbtn{background:none;border:1px solid rgba(232,160,180,.2);color:var(--grey);border-radius:100px;padding:11px 20px;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;cursor:pointer;transition:all .2s}
+.rbtn:hover{border-color:var(--pink);color:var(--pink)}
+.lrev{background:rgba(232,160,180,.05);border:1px solid rgba(232,160,180,.22);border-radius:15px;padding:26px;text-align:center;display:none;animation:pop .5s ease}
+.lrev.show{display:block}
+.lrev h3{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;color:var(--cream);margin-bottom:9px;line-height:1.1}
+.lrev p{font-size:.9rem;font-weight:300;color:var(--grey);line-height:1.75;margin-bottom:10px}
+.lrev .rnote{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15rem;color:var(--pink)}
+
+/* ═══ G4 ═══ */
+.qbar{height:3px;background:rgba(232,160,180,.14);border-radius:3px;margin-bottom:26px;overflow:hidden}
+.qfill{height:100%;background:linear-gradient(90deg,var(--pb),var(--pink));border-radius:3px;transition:width .5s ease}
+.qcard{background:rgba(255,255,255,.03);border:1px solid rgba(232,160,180,.14);border-radius:17px;padding:30px 26px;margin-bottom:14px}
+@media(max-width:450px){.qcard{padding:20px 16px}}
+.qwho{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.26em;color:var(--pink);margin-bottom:9px;text-transform:uppercase}
+.qq{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,3.5vw,1.45rem);font-weight:600;color:var(--cream);line-height:1.35;margin-bottom:20px}
+.qopts{display:flex;flex-direction:column;gap:8px}
+.qopt{background:rgba(255,255,255,.04);border:1px solid rgba(232,160,180,.14);border-radius:10px;padding:11px 16px;cursor:pointer;font-size:.86rem;color:rgba(250,247,248,.72);text-align:left;transition:all .18s;-webkit-tap-highlight-color:transparent}
+.qopt:hover:not([disabled]){background:rgba(232,160,180,.07);border-color:rgba(232,160,180,.4);color:var(--cream)}
+.qopt[disabled]{cursor:default}
+.qopt.correct{background:rgba(100,200,120,.1);border-color:rgba(100,200,120,.5);color:#9ee8b0}
+.qopt.wrong{background:rgba(224,112,144,.1);border-color:rgba(224,112,144,.22);color:rgba(250,247,248,.3)}
+.qopt.showc{background:rgba(100,200,120,.1);border-color:rgba(100,200,120,.5);color:#9ee8b0}
+.qfact{background:rgba(232,160,180,.06);border-left:2px solid var(--pink);padding:9px 13px;border-radius:0 8px 8px 0;margin-top:11px;font-size:.8rem;font-weight:300;color:rgba(250,247,248,.6);line-height:1.65;display:none;animation:pop .3s ease}
+.qfact.show{display:block}
+.qnext{background:var(--pb);color:white;border:none;border-radius:100px;padding:10px 24px;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;cursor:pointer;margin-top:12px;display:none;transition:all .2s}
+.qnext.show{display:inline-block}
+.qnext:hover{background:var(--pink);transform:scale(1.05)}
+.qres{text-align:center;animation:pop .5s ease}
+.sring{width:105px;height:105px;border-radius:50%;border:3px solid rgba(232,160,180,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 18px;background:rgba(232,160,180,.05)}
+.snum{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:700;color:var(--cream);line-height:1}
+.sden{font-family:'Space Mono',monospace;font-size:.52rem;color:var(--grey);margin-top:2px}
+.qres-t{font-family:'Cormorant Garamond',serif;font-size:clamp(1.7rem,5.5vw,2.8rem);font-weight:700;color:var(--cream);margin-bottom:9px;line-height:1}
+.qres-t em{color:var(--pink);font-style:italic}
+.qres-m{font-size:.9rem;font-weight:300;color:var(--grey);line-height:1.78;max-width:380px;margin:0 auto 12px}
+.qriri{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-style:italic;color:var(--pink)}
+</style>
+</head>
+<body>
+
+<!-- ═══ CAT DOCK ═══ -->
+<div class="cat-dock">
+  <div class="cat-wrap" id="catWrap" onclick="petCat()" title="tap Mochi!">
+    <div class="bubble" id="bubble">hi!! i'm Mochi 🐾 tap a game!</div>
+    <div class="cat" id="cat">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <g class="body-g">
+          <!-- tail -->
+          <g class="c-tail" transform="translate(70,60)">
+            <path d="M2,2 Q22,-8 20,-26 Q18,-36 10,-34 Q16,-20 6,-13 Q0,-5 2,2Z" fill="#e8a0b4"/>
+          </g>
+          <!-- body -->
+          <ellipse cx="50" cy="64" rx="25" ry="21" fill="#f5d0de"/>
+          <!-- tummy -->
+          <ellipse cx="50" cy="67" rx="13" ry="12" fill="#fde8ef"/>
+          <!-- left paw -->
+          <ellipse cx="33" cy="82" rx="8" ry="5" fill="#f5d0de"/>
+          <!-- right paw (waves) -->
+          <g class="c-pawr" transform="translate(57,77)">
+            <ellipse cx="8" cy="5" rx="8" ry="5" fill="#f5d0de"/>
+          </g>
+          <!-- head -->
+          <ellipse cx="50" cy="41" rx="22" ry="20" fill="#f5d0de"/>
+          <!-- ears -->
+          <polygon points="31,26 25,9 41,22" fill="#f5d0de"/>
+          <polygon points="32,25 28,13 39,22" fill="#e8a0b4"/>
+          <polygon points="69,26 75,9 59,22" fill="#f5d0de"/>
+          <polygon points="68,25 72,13 61,22" fill="#e8a0b4"/>
+          <!-- eyes -->
+          <g class="c-eye" style="transform-origin:43px 41px">
+            <ellipse cx="43" cy="41" rx="4" ry="4.5" fill="#2a2030"/>
+            <circle cx="44.5" cy="39.5" r="1.2" fill="white"/>
+          </g>
+          <g class="c-eye" style="transform-origin:57px 41px">
+            <ellipse cx="57" cy="41" rx="4" ry="4.5" fill="#2a2030"/>
+            <circle cx="58.5" cy="39.5" r="1.2" fill="white"/>
+          </g>
+          <!-- nose -->
+          <ellipse cx="50" cy="47.5" rx="2.4" ry="1.7" fill="#e07090"/>
+          <!-- mouth -->
+          <path d="M47.2,49.5 Q50,52.5 52.8,49.5" stroke="#e07090" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <!-- whiskers -->
+          <line x1="27" y1="46" x2="41" y2="47.5" stroke="#c0a0b0" stroke-width=".8" stroke-linecap="round"/>
+          <line x1="27" y1="50" x2="41" y2="49.5" stroke="#c0a0b0" stroke-width=".8" stroke-linecap="round"/>
+          <line x1="73" y1="46" x2="59" y2="47.5" stroke="#c0a0b0" stroke-width=".8" stroke-linecap="round"/>
+          <line x1="73" y1="50" x2="59" y2="49.5" stroke="#c0a0b0" stroke-width=".8" stroke-linecap="round"/>
+          <!-- blush -->
+          <ellipse cx="37" cy="49" rx="5" ry="3" fill="rgba(232,160,180,.45)"/>
+          <ellipse cx="63" cy="49" rx="5" ry="3" fill="rgba(232,160,180,.45)"/>
+          <!-- tiny hearts above head when happy -->
+          <text id="catHeart" x="62" y="18" font-size="10" opacity="0">💕</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HUB ═══ -->
+<div id="s-hub" class="screen active">
+  <div class="hub-top">
+    <div class="hub-chip">🎮 games for sairaj — from riri 🩷</div>
+    <h1 class="hub-h1">Let's<br/><span>Play.</span></h1>
+    <p class="hub-sub">Mochi is your guide through 4 games made just for you, Sairaj.</p>
+  </div>
+  <div class="game-grid">
+    <div class="gc" onclick="goGame('g1','let\'s unlock your future!! 🔐✨')">
+      <span class="gc-e">🔐</span><div class="gc-n">Game 01</div>
+      <div class="gc-t">Dream Unlock</div>
+      <div class="gc-d">Open chapters of your future as you grow.</div>
+    </div>
+    <div class="gc" onclick="goGame('g2','answer honestly now!! i already know 😼')">
+      <span class="gc-e">⚡</span><div class="gc-n">Game 02</div>
+      <div class="gc-t">Would Sairaj?</div>
+      <div class="gc-d">Yes or no — how well do you know yourself?</div>
+    </div>
+    <div class="gc" onclick="goGame('g3','drag the tiles! build your empire 🏗️')">
+      <span class="gc-e">🏗️</span><div class="gc-n">Game 03</div>
+      <div class="gc-t">Build Your Legacy</div>
+      <div class="gc-d">Drag the pieces. Design the empire.</div>
+    </div>
+    <div class="gc" onclick="goGame('g4','quiz time!! let\'s gooo 👑🔥')">
+      <span class="gc-e">👑</span><div class="gc-n">Game 04</div>
+      <div class="gc-t">Greatness Test</div>
+      <div class="gc-d">Trivia about the icons you look up to.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ G1 ═══ -->
+<div id="s-g1" class="screen">
+  <button class="back-btn" onclick="goBack()">← back</button>
+  <div class="inner">
+    <div class="eyebrow">Game 01</div>
+    <h1 class="g-h1">Dream <em>Unlock</em></h1>
+    <p class="g-sub">Each chapter of your future is locked. Tap when you've lived it — or use Riri's secret code.</p>
+    <div class="chapters">
+      <div class="chap unlocked open" id="ch0">
+        <div class="chap-hd" onclick="togCh('ch0')">
+          <span class="chap-icon">📖</span>
+          <div class="chap-info"><div class="chap-n">Chapter 00</div><div class="chap-t">The Beginning</div><div class="chap-h">right now — this is where it starts</div></div>
+          <span class="chap-arr">›</span>
+        </div>
+        <div class="chap-body open"><div class="chap-msg"><p>This is the chapter where you're still becoming. Where the dream is loud inside you but the world hasn't seen it yet. <strong>This is the most important chapter.</strong> Everything after is built right here.</p></div></div>
+      </div>
+      <div class="chap" id="ch1">
+        <div class="chap-hd" onclick="tryUnlock('ch1')">
+          <span class="chap-icon">🔒</span>
+          <div class="chap-info"><div class="chap-n">Chapter 01</div><div class="chap-t">First Big Win</div><div class="chap-h">locked — tap when you've had your first real win</div></div>
+          <span class="chap-arr">›</span>
+        </div>
+        <div class="chap-body"><div class="chap-msg"><p>You did it. Your first real win. It might have looked small to others — but <strong>this was the moment the dream stopped being a dream and started being real.</strong> Keep going.</p></div></div>
+      </div>
+      <div class="chap" id="ch2">
+        <div class="chap-hd" onclick="tryUnlock('ch2')">
+          <span class="chap-icon">🔒</span>
+          <div class="chap-info"><div class="chap-n">Chapter 02</div><div class="chap-t">The Hard Year</div><div class="chap-h">locked — open when a year tried to break you</div></div>
+          <span class="chap-arr">›</span>
+        </div>
+        <div class="chap-body"><div class="chap-msg"><p>This year was brutal. I know. <strong>But you're still here — which means you're stronger than everything that tried to stop you.</strong> The hard years are the training. You always come back.</p></div></div>
+      </div>
+      <div class="chap" id="ch3">
+        <div class="chap-hd" onclick="tryUnlock('ch3')">
+          <span class="chap-icon">🔒</span>
+          <div class="chap-info"><div class="chap-n">Chapter 03</div><div class="chap-t">They See You Now</div><div class="chap-h">locked — open when people finally start to notice</div></div>
+          <span class="chap-arr">›</span>
+        </div>
+        <div class="chap-body"><div class="chap-msg"><p>Remember building when nobody watched? <strong>This is the chapter where they can't look away.</strong> You didn't change for them. You just kept building — and now the world caught up.</p></div></div>
+      </div>
+      <div class="chap" id="ch4">
+        <div class="chap-hd" onclick="tryUnlock('ch4')">
+          <span class="chap-icon">🔒</span>
+          <div class="chap-info"><div class="chap-n">Chapter 04 — Secret 🩷</div><div class="chap-t">A Message from Riri</div><div class="chap-h">password protected — ask Riri for the code</div></div>
+          <span class="chap-arr">›</span>
+        </div>
+        <div class="chap-body"><div class="chap-msg"><p>Sairaj. I love you more than this page could ever hold. You're my favourite person to watch grow. <strong>Whatever chapter you're in right now — I'm proud of you. I've always been proud of you.</strong> Always. — Riri 🩷</p></div></div>
+      </div>
+    </div>
+    <div class="ubox" style="margin-top:18px">
+      <label>🐾 got a secret code from Riri?</label>
+      <div class="urow">
+        <input class="uinput" id="uInp" type="text" placeholder="enter your code..." autocomplete="off"/>
+        <button class="ugo" onclick="codeUnlock()">Open →</button>
+      </div>
+      <div class="uerr" id="uErr">mrrp! wrong code — ask Riri! 😹</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ G2 ═══ -->
+<div id="s-g2" class="screen">
+  <button class="back-btn" onclick="goBack()">← back</button>
+  <div class="inner">
+    <div class="eyebrow">Game 02</div>
+    <h1 class="g-h1">Would <em>Sairaj?</em></h1>
+    <p class="g-sub">Answer honestly. Riri already knows. Do you?</p>
+    <div id="wArea"></div>
+  </div>
+</div>
+
+<!-- ═══ G3 ═══ -->
+<div id="s-g3" class="screen">
+  <button class="back-btn" onclick="goBack()">← back</button>
+  <div class="inner">
+    <div class="eyebrow">Game 03</div>
+    <h1 class="g-h1">Build Your <em>Legacy</em></h1>
+    <p class="g-sub">Tap or drag tiles onto your empire board. Then see what Riri thinks.</p>
+    <div class="lstage">
+      <div><div class="llbl">Tiles — tap or drag</div><div class="tpool" id="tPool"></div></div>
+      <div><div class="llbl">Your empire</div>
+        <div class="ebd" id="eBd"
+          ondragover="ev.preventDefault();this.classList.add('dov')"
+          ondragleave="this.classList.remove('dov')"
+          ondrop="dropT(event)">
+          <div class="bde" id="bdE">drop tiles here 🐾</div>
+        </div>
+      </div>
+    </div>
+    <div class="lact">
+      <button class="bbtn" id="bBtn" onclick="doReveal()" disabled>Reveal My Legacy ✨</button>
+      <button class="rbtn" onclick="resetLeg()">Reset</button>
+    </div>
+    <div class="lrev" id="lRev"></div>
+  </div>
+</div>
+
+<!-- ═══ G4 ═══ -->
+<div id="s-g4" class="screen">
+  <button class="back-btn" onclick="goBack()">← back</button>
+  <div class="inner">
+    <div class="eyebrow">Game 04</div>
+    <h1 class="g-h1">The <em>Greatness</em> Test</h1>
+    <p class="g-sub">Can you keep up with the icons you look up to?</p>
+    <div id="qArea"></div>
+  </div>
+</div>
+
+<script>
+/* ─── CAT ─── */
+const MSGS={
+  hub:["hi!! i'm Mochi 🐾 tap a game!","pick a game, Sairaj! 😺","i believe in you!! 🩷","meow~ let's go! 🐾","psst — all 4 games are open! 😸"],
+  g1:["tap a chapter!! 🔐","use a code from Riri 🩷","the future is waiting!! ✨"],
+  g2:["be honest now 😼","i already know the answers 😸","yes or no, Sairaj! ⚡"],
+  g3:["tap tiles to add them! 🐾","build your empire!! 🏗️","what does your legacy look like? ✨"],
+  g4:["quiz time!! 👑","do you know your icons? 🎤🏀","let's goooo!! 🔥"],
+  correct:["yesss!! 🎉","you knew that! 😸","that's my Sairaj!! 🩷","brilliant!! ⭐"],
+  wrong:["aww close! 🐾","don't give up!! 😺","you still got this! 💪","next one!! 🐱"],
+  pet:["hehe stop it!! 😹","mrrrrp~ 🐾","i'm ticklish!! 😸","heehee 🩷","purrrr~ 💕","stahp 😹"],
+  win:["YOU DID IT!! 🎉🩷","Riri is SO proud!! 😻","legendary!! 👑","I knew it!! 🩷🔥"],
+  unlock:["a chapter opened!! ✨","the future reveals itself 🩷","keep going Sairaj!! 🐾"],
+};
+let curScreen='hub', petN=0;
+
+function catSay(msg,anim){
+  const bub=document.getElementById('bubble');
+  bub.innerHTML=msg;
+  bub.style.animation='none';
+  void bub.offsetWidth;
+  bub.style.animation='bPop .32s cubic-bezier(.34,1.56,.64,1)';
+  const wrap=document.getElementById('catWrap');
+  const cat=document.getElementById('cat');
+  wrap.classList.remove('do-jump','do-spin','do-wave');
+  cat.classList.remove('do-jump','do-spin');
+  if(anim==='jump'){cat.classList.add('do-jump');setTimeout(()=>cat.classList.remove('do-jump'),500);}
+  if(anim==='spin'){cat.classList.add('do-spin');setTimeout(()=>cat.classList.remove('do-spin'),600);}
+  if(anim==='wave'){wrap.classList.add('do-wave');setTimeout(()=>wrap.classList.remove('do-wave'),1200);}
+  // show heart
+  const h=document.getElementById('catHeart');
+  if(anim==='win'||anim==='wave'){
+    h.style.transition='opacity .3s';h.style.opacity='1';
+    setTimeout(()=>{h.style.opacity='0';},1500);
+  }
+}
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+function petCat(){petN++;catSay(MSGS.pet[petN%MSGS.pet.length],'spin');}
+setInterval(()=>{catSay(rand(MSGS[curScreen]||MSGS.hub));},6500);
+
+/* ─── NAV ─── */
+function goGame(id,msg){
+  curScreen=id;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  catSay(msg,'jump');
+  if(id==='g2')initWSD();
+  if(id==='g3')initLeg();
+  if(id==='g4')initQuiz();
+}
+function goBack(){
+  curScreen='hub';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-hub').classList.add('active');
+  window.scrollTo(0,0);
+  catSay(rand(MSGS.hub),'wave');
+}
+
+/* ─── G1 ─── */
+const CODES={'win':'ch1','firstwin':'ch1','iwin':'ch1','hardyear':'ch2','keepgoing':'ch2','tough':'ch2','theyseeme':'ch3','noticed':'ch3','famous':'ch3','riri':'ch4','iloveyou':'ch4','love':'ch4','ririloves':'ch4','chapter4':'ch4'};
+function togCh(id){
+  const ch=document.getElementById(id);
+  if(!ch.classList.contains('unlocked'))return;
+  const body=ch.querySelector('.chap-body');
+  const open=body.classList.toggle('open');
+  ch.classList.toggle('open',open);
+}
+function tryUnlock(id){
+  const ch=document.getElementById(id);
+  if(ch.classList.contains('unlocked')){togCh(id);return;}
+  catSay("this one's locked! 🔐 ask Riri for a code!");
+  setTimeout(()=>{document.getElementById('uInp').focus();document.getElementById('uInp').scrollIntoView({behavior:'smooth',block:'center'});},200);
+}
+function openCh(id){
+  const ch=document.getElementById(id);
+  ch.classList.add('unlocked','open');
+  ch.querySelector('.chap-icon').textContent='💌';
+  ch.querySelector('.chap-body').classList.add('open');
+  setTimeout(()=>ch.scrollIntoView({behavior:'smooth',block:'center'}),100);
+  catSay(rand(MSGS.unlock),'win');
+}
+function codeUnlock(){
+  const val=document.getElementById('uInp').value.trim().toLowerCase().replace(/\s+/g,'');
+  const err=document.getElementById('uErr');
+  const t=CODES[val];
+  if(t){openCh(t);document.getElementById('uInp').value='';err.style.display='none';}
+  else{
+    err.style.display='block';
+    document.getElementById('uInp').classList.add('shake');
+    setTimeout(()=>document.getElementById('uInp').classList.remove('shake'),350);
+    catSay("mrrp! wrong code — ask Riri! 😹");
+  }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement===document.getElementById('uInp'))codeUnlock();});
+
+/* ─── G2 ─── */
+const WQ=[
+  {q:"Would Sairaj stay up until 3am working on something he believes in?",yes:"obviously — sleep can wait, the dream can't! 🔥",no:"rest is important too, balance matters!"},
+  {q:"Would Sairaj walk away from something comfortable for something <em>great</em>?",yes:"without a second thought. comfort = enemy of greatness! 💪",no:"sometimes comfort is the smart move."},
+  {q:"Would Sairaj bet on himself when nobody else will?",yes:"that's the only bet worth making!! 🎯",no:"it takes time to build that confidence."},
+  {q:"Would Sairaj keep going after a major setback?",yes:"every setback is a setup!! always gets back up 🔥",no:"it's okay to take time before rising again."},
+  {q:"Would Sairaj one day make his family proud beyond what they imagined?",yes:"it's not even a question — it's written! 👑",no:"pride looks different to everyone."},
+  {q:"Would Sairaj think about his legacy even <em>right now</em>?",yes:"legacy starts today. always thinking ahead! ⚡",no:"living in the present matters too."},
+];
+let wI=0,wY=0;
+function initWSD(){wI=0;wY=0;renderW();}
+function renderW(){
+  const a=document.getElementById('wArea');
+  if(wI>=WQ.length){showWRes(a);return;}
+  const q=WQ[wI];
+  const dots=WQ.map((_,i)=>`<div class="wdot ${i<wI?'done':i===wI?'active':''}"></div>`).join('');
+  a.innerHTML=`<div class="wcard"><div class="wdots">${dots}</div><div class="wq">${q.q}</div><div class="wbtns"><button class="wbtn wby" onclick="ansW(true)">YES 🔥</button><button class="wbtn wbn" onclick="ansW(false)">NOPE 👀</button></div></div>`;
+}
+function ansW(yes){
+  const q=WQ[wI];
+  if(yes){wY++;catSay(q.yes,'jump');}else catSay(q.no);
+  wI++;setTimeout(renderW,650);
+}
+function showWRes(a){
+  const p=Math.round(wY/WQ.length*100);
+  let icon,title,msg,riri;
+  if(p>=83){icon='🔥';title='<em>Undeniable.</em>';msg="You know exactly who you are. Every answer screamed the same thing — built for greatness, and you know it.";riri="Riri always knew it. 🩷";}
+  else if(p>=50){icon='⚡';title='The fire is <em>there.</em>';msg="Honest with yourself — some days doubt, some days unstoppable. The hunger is real. Don't let doubt win.";riri="Riri sees the fire even on quiet days. 🩷";}
+  else{icon='🌙';title='<em>Still becoming.</em>';msg="You answered honestly and that takes courage. Every great person had days of uncertainty. You being here? That's already the answer.";riri="Riri loves you exactly as you are. 🩷";}
+  a.innerHTML=`<div class="wres"><span class="wres-icon">${icon}</span><h2>${title}</h2><p class="wres-msg">${msg}</p><div class="wriri">${riri}</div><button class="abtn" onclick="initWSD()">Play again 🐾</button></div>`;
+  catSay(rand(MSGS.win),'win');
+}
+
+/* ─── G3 ─── */
+const TILES=[{e:'🎤',l:'Music'},{e:'💼',l:'Business'},{e:'🏀',l:'Sport'},{e:'🎨',l:'Art'},{e:'📱',l:'Tech'},{e:'🌍',l:'Influence'},{e:'🏆',l:'Trophies'},{e:'💡',l:'Ideas'},{e:'📖',l:'Knowledge'},{e:'👑',l:'Brand'},{e:'🤝',l:'Community'},{e:'🌱',l:'Growth'}];
+let bIds=[];
+function initLeg(){
+  bIds=[];
+  const pool=document.getElementById('tPool');
+  pool.innerHTML='';
+  TILES.forEach((t,i)=>{
+    const el=document.createElement('div');
+    el.className='ltile';el.draggable=true;el.dataset.i=i;
+    el.innerHTML=`${t.e} ${t.l}`;
+    el.addEventListener('dragstart',ev=>ev.dataTransfer.setData('i',i));
+    el.addEventListener('click',()=>addTile(i));
+    pool.appendChild(el);
+  });
+  document.getElementById('eBd').innerHTML='<div class="bde" id="bdE">drop tiles here 🐾</div>';
+  document.getElementById('bBtn').disabled=true;
+  document.getElementById('lRev').classList.remove('show');
+}
+function dropT(ev){
+  ev.preventDefault();
+  document.getElementById('eBd').classList.remove('dov');
+  addTile(parseInt(ev.dataTransfer.getData('i')));
+}
+function addTile(i){
+  if(bIds.includes(i))return;
+  bIds.push(i);
+  const pe=document.querySelector(`[data-i="${i}"]`);
+  if(pe){pe.style.opacity='.22';pe.draggable=false;pe.onclick=null;}
+  const e=document.getElementById('bdE');if(e)e.remove();
+  const bd=document.getElementById('eBd');
+  const bt=document.createElement('div');
+  bt.className='ltile onbd';bt.innerHTML=`${TILES[i].e} ${TILES[i].l}`;
+  bt.onclick=()=>{
+    bIds=bIds.filter(x=>x!==i);bt.remove();
+    if(pe){pe.style.opacity='1';pe.draggable=true;pe.onclick=()=>addTile(i);}
+    if(!bIds.length)bd.innerHTML='<div class="bde" id="bdE">drop tiles here 🐾</div>';
+    document.getElementById('bBtn').disabled=!bIds.length;
+  };
+  bd.appendChild(bt);
+  document.getElementById('bBtn').disabled=false;
+  catSay(`${TILES[i].e} added! 🐾`);
+}
+function resetLeg(){initLeg();catSay("fresh start! 🐾");}
+function doReveal(){
+  const names=bIds.map(i=>TILES[i].l);
+  const emojis=bIds.map(i=>TILES[i].e).join(' ');
+  const has=n=>names.includes(n);
+  let title,msg;
+  if(has('Music')&&has('Business')){title='Creative Empire';msg="Sound AND strategy — you don't just want to make things, you want to own them. That's the blueprint.";}
+  else if(has('Sport')&&has('Brand')){title='The Icon Blueprint';msg="On the court and off it — legacy built in two lanes. Athletic greatness and cultural impact.";}
+  else if(has('Tech')&&has('Ideas')){title='The Visionary';msg="You're going to build something that changes how people live. The visionaries always started here.";}
+  else if(has('Community')&&has('Influence')){title='The Movement Maker';msg="You want to pull people up with you. That's the rarest ambition — the kind that lasts generations.";}
+  else if(names.length>=6){title='The Everything Empire';msg="You want it all. Good. The biggest legacies were never built by people who thought small.";}
+  else{title='The Focused Vision';msg="What you chose says everything. Trust the vision — even when it doesn't make sense to anyone else yet.";}
+  const rev=document.getElementById('lRev');
+  rev.innerHTML=`<h3>${emojis}</h3><h3 style="margin-top:8px">${title}</h3><p>${msg}</p><div class="rnote">Build it all, Sairaj. Riri will be watching. 🩷</div>`;
+  rev.classList.add('show');
+  setTimeout(()=>rev.scrollIntoView({behavior:'smooth',block:'center'}),100);
+  catSay(rand(MSGS.win),'win');
+}
+
+/* ─── G4 ─── */
+const QS=[
+  {who:"🎤 Kanye West",q:"What age did Kanye drop out of college to pursue music full time?",opts:["19","21","20","23"],a:2,fact:"Kanye left Chicago State University around 20. His mother was a professor — it took courage to leave."},
+  {who:"🏀 LeBron James",q:"LeBron was drafted straight from high school — what overall pick was he?",opts:["1st","2nd","3rd","5th"],a:0,fact:"#1 overall in the 2003 NBA Draft by Cleveland, at just 18 years old. The whole world was watching."},
+  {who:"🎤 Kanye West",q:"What was the name of Kanye's debut studio album?",opts:["Late Registration","The College Dropout","Graduation","808s & Heartbreak"],a:1,fact:"The College Dropout (2004) — the album he made while people doubted him. Then they couldn't ignore him."},
+  {who:"🏀 LeBron James",q:"How many NBA Championships has LeBron won in his career?",opts:["2","3","4","5"],a:2,fact:"4 championships — Miami (×2), Cleveland, and LA Lakers. Each one was a different kind of comeback."},
+  {who:"🎤 Kanye West",q:"Kanye's 'Donda' album was named after who?",opts:["His daughter","His wife","His mother","His grandmother"],a:2,fact:"Named after his late mother, Donda West. She believed in him before anyone else did."},
+  {who:"🏀 LeBron James",q:"What iconic nickname was LeBron given on a Sports Illustrated cover at age 17?",opts:["The King","The Chosen One","The Bronx","Big Bron"],a:1,fact:"'The Chosen One' — at 17 years old. He didn't just live up to it. He redefined it."},
+  {who:"🎤 Kanye West",q:"Before becoming a rapper, Kanye was best known in the industry as a...?",opts:["DJ","Music Producer","Songwriter","Beatboxer"],a:1,fact:"Kanye fought hard to be taken seriously as a rapper — everyone only saw him as a producer first."},
+  {who:"🏀 LeBron James",q:"LeBron's jersey number that he's most iconic for wearing?",opts:["6","23","1","32"],a:1,fact:"#23 — a tribute to Michael Jordan, the greatness that came before him. A statement of intention."},
+];
+let qI=0,qS=0;
+function initQuiz(){qI=0;qS=0;renderQ();}
+function renderQ(){
+  const a=document.getElementById('qArea');
+  if(qI>=QS.length){showQRes(a);return;}
+  const q=QS[qI];
+  const pct=Math.round(qI/QS.length*100);
+  const opts=q.opts.map((o,i)=>`<button class="qopt" onclick="ansQ(${i},this)">${o}</button>`).join('');
+  a.innerHTML=`<div class="qbar"><div class="qfill" style="width:${pct}%"></div></div><div style="font-family:'Space Mono',monospace;font-size:.55rem;color:var(--grey);margin-bottom:14px">Q${qI+1} of ${QS.length} · score: ${qS}</div><div class="qcard"><div class="qwho">${q.who}</div><div class="qq">${q.q}</div><div class="qopts">${opts}</div><div class="qfact" id="qF">🐾 ${q.fact}</div></div><button class="qnext" id="qN" onclick="nextQ()">Next →</button>`;
+}
+function ansQ(i,el){
+  const q=QS[qI];
+  document.querySelectorAll('.qopt').forEach(o=>o.disabled=true);
+  if(i===q.a){el.classList.add('correct');qS++;catSay(rand(MSGS.correct),'jump');}
+  else{el.classList.add('wrong');document.querySelectorAll('.qopt')[q.a].classList.add('showc');catSay(rand(MSGS.wrong));}
+  document.getElementById('qF').classList.add('show');
+  document.getElementById('qN').classList.add('show');
+}
+function nextQ(){qI++;renderQ();}
+function showQRes(a){
+  const p=Math.round(qS/QS.length*100);
+  let title,msg,riri;
+  if(p>=87){title='<em>Flawless.</em>';msg="You know your icons inside out. The knowledge, the story, the grind — you understand where greatness comes from.";riri="Riri knew you'd ace it. 🩷";}
+  else if(p>=62){title='You <em>know the game.</em>';msg="Strong. You understand the journey of the icons you look up to. That's inspiration, not just knowledge.";riri="Proud of you, always. — Riri 🩷";}
+  else{title='<em>Now you know more.</em>';msg="The score doesn't matter — the stories do. Every fact is a lesson. Every setback they had proves yours aren't the end.";riri="Every legend started by learning. — Riri 🩷";}
+  a.innerHTML=`<div class="qres"><div class="sring"><div class="snum">${qS}</div><div class="sden">/ ${QS.length}</div></div><h2 class="qres-t">${title}</h2><p class="qres-m">${msg}</p><div class="qriri">${riri}</div><br/><button class="abtn" onclick="initQuiz()">Try again 🐾</button></div>`;
+  catSay(rand(MSGS.win),'win');
+}
+</script>
+</body>
+</html>
